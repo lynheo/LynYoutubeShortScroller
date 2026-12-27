@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="" width="28" height="28">
+    <h1>Short Scroller</h1>
+    <span id="status" class="badge">ON</span>
+  </header>
+
+  <label class="row switch-row">
+    <span>자동 스크롤</span>
+    <button id="toggle" class="switch" role="switch" aria-checked="true" aria-label="자동 스크롤 켜기/끄기">
+      <span class="knob"></span>
+    </button>
+  </label>
+
+  <div class="row">
+    <label for="delay">영상 종료 후 딜레이</label>
+    <div class="delay-input">
+      <input id="delay" type="number" min="0" max="30" step="1" value="3" inputmode="numeric">
+      <span>초</span>
+    </div>
+  </div>
+
+  <input id="delayRange" type="range" min="0" max="30" step="1" value="3" aria-label="딜레이 슬라이더">
+
+  <p class="hint">영상이 끝난 뒤 <strong id="hintDelay">3초</strong> 후에 다음 Shorts로 스크롤합니다.<br>
+    사용자가 직접 스크롤하면 타이머가 초기화됩니다.</p>
+
+  <button id="openShorts" class="primary">▶ YouTube Shorts 열기</button>
+  <p id="saved" class="saved" aria-live="polite"></p>
+  <footer>LynYoutubeShortScroller v0.1.1</footer>
+  <script src="popup.js"></script>
+</body>
+</html>

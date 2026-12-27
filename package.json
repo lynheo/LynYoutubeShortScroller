@@ -1,0 +1,17 @@
+{
+  "name": "lyn-youtube-short-scroller",
+  "version": "0.1.0",
+  "description": "YouTube Shorts 자동 스크롤 Chrome 확장",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "clean": "node -e \"require('fs').rmSync('output',{recursive:true,force:true})\"",
+    "test": "node --test tests/build.test.mjs",
+    "icons": "node scripts/generate-icons.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

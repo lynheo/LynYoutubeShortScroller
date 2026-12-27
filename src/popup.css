@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+body {
+  width: 280px; margin: 0; padding: 16px;
+  font-family: "Segoe UI", Roboto, sans-serif; font-size: 14px; color: #0f0f0f;
+  background: #fff;
+}
+header { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+header h1 { font-size: 16px; margin: 0; flex: 1; }
+.badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #e5e5e5; color: #606060; }
+.badge.on { background: #ff0033; color: #fff; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; }
+.switch {
+  width: 48px; height: 26px; border: none; border-radius: 999px; padding: 0; cursor: pointer;
+  background: #ccc; position: relative; transition: background .15s; flex: none;
+}
+.switch .knob {
+  position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+  border-radius: 50%; background: #fff; transition: left .15s;
+}
+.switch[aria-checked="true"] { background: #ff0033; }
+.switch[aria-checked="true"] .knob { left: 25px; }
+.delay-input { display: flex; align-items: center; gap: 6px; }
+.delay-input input {
+  width: 64px; padding: 6px 8px; font-size: 15px; text-align: center;
+  border: 1px solid #ccc; border-radius: 8px;
+}
+.delay-input input:focus { outline: 2px solid #ff0033; border-color: #ff0033; }
+input[type="range"] { width: 100%; accent-color: #ff0033; margin: 4px 0 8px; }
+.hint { font-size: 12px; line-height: 1.5; color: #606060; margin: 8px 0 14px; }
+.hint strong { color: #ff0033; }
+.primary {
+  width: 100%; padding: 10px; border: none; border-radius: 10px; cursor: pointer;
+  background: #ff0033; color: #fff; font-size: 14px; font-weight: 600;
+}
+.primary:hover { background: #d90029; }
+.saved { text-align: center; font-size: 12px; color: #2e7d32; min-height: 16px; margin: 8px 0 0; }
+footer { text-align: center; font-size: 11px; color: #999; margin-top: 8px; }

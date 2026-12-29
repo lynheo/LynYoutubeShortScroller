@@ -3,6 +3,8 @@
 //       딜레이 동안에는 YouTube의 자동 리플레이를 막기 위해 영상을 강제로 정지(pause)시켜
 //       마지막 프레임에서 멈춘 상태에서 대기한다.
 //       사용자가 직접 스크롤/키 입력해 URL이 바뀌면 대기 중인 타이머가 초기화(취소)된다.
+//       스크롤 시도 시 URL이 타이밍을 잰(예약된) URL과 달라졌으면 스크롤하지 않고 취소한다
+//       (딜레이 중 다른 영상으로 이동한 경우, 예약된 스크롤이 새 영상에서 진행되는 것 방지).
 //
 // 중요: Shorts의 <video>는 shadow DOM 안에 있다.
 //       document.querySelector('video')만으로는 찾을 수 없으므로 shadowRoot를 뚫어서 찾는다.
@@ -34,7 +36,13 @@
     if (!enabled) return;
     cancelTimer();
     scheduledUrl = location.href;
-    timerId = setTimeout(() => { timerId = null; scheduledUrl = null; holding = false; doScrollNext(); }, delaySeconds * 1000);
+    timerId = setTimeout(() => {
+      timerId = null;
+      const targetUrl = scheduledUrl; // 타이밍을 잰 URL을 유지해 스크롤 시도 시 비교한다.
+      scheduledUrl = null;
+      holding = false;
+      doScrollNext(targetUrl);
+    }, delaySeconds * 1000);
   }
 
   function onUrlChanged() {
@@ -121,7 +129,7 @@
 
   function currentVideo() { return findVideo(document); }
 
-  async function tryKeyboardNext() {
+  async function tryKeyboardNext(targetUrl) {
     const startUrl = location.href;
     const video = currentVideo();
     const targets = [];
@@ -129,6 +137,8 @@
     if (document.activeElement && document.activeElement !== document.body) targets.push(document.activeElement);
     targets.push(document);
     for (const target of targets) {
+      // 각 시도 직전 URL을 확인한다: 타이밍을 잰 URL과 달라졌으면(다른 영상으로 이동) 더 시도하지 않는다.
+      if (targetUrl !== null && location.href !== targetUrl) return false;
       for (const type of ['keydown', 'keypress', 'keyup']) {
         target.dispatchEvent(new KeyboardEvent(type, {
           key: 'ArrowDown', code: 'ArrowDown', keyCode: 40, which: 40,
@@ -140,35 +150,40 @@
     return false;
   }
 
-  async function tryScrollNext() {
+  async function tryScrollNext(targetUrl) {
     const startUrl = location.href;
     const video = currentVideo();
     if (video) {
       for (const el of parentChain(video)) {
+        if (targetUrl !== null && location.href !== targetUrl) return false; // URL이 바뀌었으면 스크롤하지 않는다.
         if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) {
           el.scrollBy({ top: el.clientHeight, behavior: 'auto' });
           if (await waitForUrlChange(startUrl)) return true;
         }
       }
     }
+    if (targetUrl !== null && location.href !== targetUrl) return false; // URL이 바뀌었으면 스크롤하지 않는다.
     window.scrollBy({ top: window.innerHeight, behavior: 'auto' });
     return waitForUrlChange(startUrl);
   }
 
-  async function tryWheelNext() {
+  async function tryWheelNext(targetUrl) {
     const startUrl = location.href;
+    if (targetUrl !== null && location.href !== targetUrl) return false; // URL이 바뀌었으면 스크롤하지 않는다.
     const target = currentVideo() || document;
     target.dispatchEvent(new WheelEvent('wheel', { deltaY: window.innerHeight, deltaMode: 0, bubbles: true, composed: true, cancelable: true }));
     document.dispatchEvent(new WheelEvent('wheel', { deltaY: window.innerHeight, deltaMode: 0, bubbles: true, composed: true, cancelable: true }));
     return waitForUrlChange(startUrl);
   }
 
-  async function doScrollNext() {
+  async function doScrollNext(targetUrl) {
     if (!enabled) return;
+    // 타이머가 만료됐어도 URL이 처음 타이밍을 잿던 URL과 달라졌으면(다른 영상으로 이동) 스크롤하지 않는다.
+    if (targetUrl !== null && location.href !== targetUrl) return;
     programmaticUntil = Date.now() + 1200;
-    if (await tryKeyboardNext()) return;
-    if (await tryScrollNext()) return;
-    await tryWheelNext();
+    if (await tryKeyboardNext(targetUrl)) return;
+    if (await tryScrollNext(targetUrl)) return;
+    await tryWheelNext(targetUrl);
     // 모두 실패하면 다음 영상의 ended에서 다시 예약한다 (잘못 건너뛰지 않음).
   }
 

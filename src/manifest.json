@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Lyn YouTube Short Scroller",
   "short_name": "Short Scroller",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "YouTube Shorts가 끝난 뒤 설정한 딜레이만큼 기다렸다가 자동으로 다음 Shorts로 스크롤합니다.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAms6S3Iv33qwgDmFhvRCmceBv0ExXreOrg4IoFz3eICAP2HJo+Q2A60y1SSgQxwgKbmbGdoitF4L5b+sW3hOmZfaAMh71nkd59kgZgCSmb7ze6wpDvOqmGU7SHRyWXj5LuHnmYjhNVFYuZ3nn1euuFfuRKUCy2/6Q700RGJDniNpQFz+A0uGaf8x5hezHOgaflcuWcq5VNTTtdthLK2A3dTdyKDwiUvzvRJeGZxktn8Xvuxy5mm0lvxaCJzx//M4jTfh3sbaBYWduFUEr79Culpz4fE2VvSiJCRpCeRPYfSKE7LrwTXl5PBm+/qhU207kpgsCpKHyv9DtPky9u0R7LwIDAQAB",
   "icons": {

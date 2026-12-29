@@ -10,6 +10,7 @@
 | 2 | On/Off 스위치 | 팝업 토글 스위치 (기본 ON) |
 | 3 | 영상 종료 후 딜레이만큼 기다렸다가 다음으로 스크롤 | `content.js`의 `ended` 이벤트 → `setTimeout(delay * 1000)` → `ArrowDown` 키 → (백업) 스크롤 가능 조상/ `window.scrollBy` → (백업) `wheel` 이벤트 |
 | 4 | 사용자가 스크롤해 URL이 바뀌면 타이머 초기화 | `wheel`/`keydown`/`touchmove` 감지 + `history.pushState/replaceState` 패치 + `popstate` + 500ms 폴링. 확장 자체 스크롤 직후 1200ms는 사용자 입력으로 보지 않음 |
+| 4-1 | 스크롤 시도 시 URL이 타이밍을 잰 URL과 다르면 스크롤 취소 | 타이머 만료(스크롤 시도) 시점까지 URL이 예약 당시 `scheduledUrl`과 같아야 키/스크롤/휠 시도를 한다. 시도 도중 URL이 바뀌면(다른 영상으로 이동) 남은 시도를 중단한다 |
 | 5 | 배포 가능한 빌드 결과물 | `npm run build` → `output/`(압축 해제 상태, `chrome://extensions`에서 바로 로드) + `output.zip`(Chrome Web Store 업로드) |
 
 ## 필요한 것 (개발 환경)
@@ -42,6 +43,7 @@ output.zip         스토어 업로드용 (gitignore, 커밋 금지)
 - 딜레이 대기 중(타이머가 살아 있는 전체 기간)에는 YouTube의 자동 리플레이를 막기 위해 100ms 폴링으로 영상을 `pause()`시켜 **마지막 프레임에서 정지**한 상태로 기다렸다가 다음 영상으로 이동한다. 대기 중의 `play`/`playing`은 모두 자동 리플레이로 보고 다시 정지하며, 리플레이로 `currentTime`이 0으로 되감겼으면 종료 위치(`duration - 0.05`)로 되돌린다. `video.loop`도 끈다 (루프 시 `ended`가 안 와 처음부터 반복되기 때문).
 - 딜레이 중 사용자가 `↓`/`↑`/`PgDn`/`PgUp`/`Home`/`End` 키나 마우스 휠로 스크롤하면 타이머 취소 → 새 영상이 끝날 때 다시 예약.
 - URL 변경은 `pushState`/`replaceState` 패치로 즉시, 폴링으로 안전하게 감지. 우리 스크롤이 만든 URL 변경은 타이머에 영향 없음.
+- 스크롤 시도 시 URL이 처음 타이밍을 잿던 URL(`scheduledUrl`)과 달라졌으면 스크롤하지 않고 취소한다. 딜레이 중 URL 변경은 `onUrlChanged`가 타이머를 취소하지만, 타이머가 이미 만료된 뒤(스크롤 시도 중) 다른 영상으로 이동하면 키/스크롤/휠 시도를 더 하지 않는다 (`doScrollNext`/`tryKeyboardNext`/`tryScrollNext`/`tryWheelNext`가 각 시도 직전 URL을 재확인).
 - 설정은 `chrome.storage.sync` (`enabled`, `delaySeconds`)에 저장 → 팝업/콘텐츠 간 실시간 동기화, 딜레이를 바꾸면 대기 중인 타이머도 새 값으로 재시작.
 - On/Off가 꺼지면 대기 중인 타이머를 취소하고 스크롤하지 않는다.
 
@@ -75,3 +77,5 @@ npm run icons     # 아이콘 재생성 (디자인 변경 시)
 4. 팝업 OFF → 영상 종료 후 이동하지 않음 확인
 5. 딜레이 0초 → 종료 즉시 이동 확인
 6. `output.zip`을 압축 해제해 새 프로필에서 로드 → 동일 동작 확인
+7. 딜레이 중 다른 영상으로 이동(URL 변경) → 예약된 스크롤이 진행되지 않음 확인
+8. 타이머 만료 직후 다른 영상으로 이동 → 남은 스크롤 시도가 중단됨 확인

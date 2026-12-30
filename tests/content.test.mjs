@@ -135,7 +135,7 @@ test('매니페스트는 youtube.com 전체에 주입한다 (watch→shorts push
 
 test('일반 영상의 ended에는 스크롤을 예약하지 않는다', async () => {
   const env = loadContent(1, WATCH_URL);
-  await sleep(400); // 폴링이 돌아도 watch에서는 video에 리스너를 붙이지 않아야 한다
+  await sleep(400); // watch에서는 ended 동작 자체가 없어야 한다
   env.triggerEnded();
   await sleep(1400); // 딜레이가 지나도 스크롤 시도가 없어야 한다
   assert.equal(env.counts.videoEvents.length, 0, 'watch 영상에는 키 이벤트가 발행되지 않아야 한다');
@@ -151,6 +151,15 @@ test('일반 영상에서 Shorts로 넘어온 뒤(첫 진입)에도 ended 후 �
   await sleep(1400);
   assert.ok(env.counts.videoEvents.some((ev) => ev.type === 'keydown'), 'Shorts 진입 후에는 키 스크롤이 발행되어야 한다');
   assert.ok(env.counts.documentEvents.length > 0 || env.counts.windowScrollBy > 0, '다음 스크롤 백업까지 진행되어야 한다');
+});
+
+test('Shorts 새로고침 초기 로딩에서 ended 이벤트가 먼저 와도 스크롤이 작동한다', async () => {
+  // 새로고침 직후에는 콘텐츠 스크립트 실행 시점에 URL이 아직 Shorts로 확정되지 않을 수 있다.
+  const env = loadContent(0, 'https://www.youtube.com/');
+  env.setUrlDirectly(START_URL); // URL은 Shorts로 확정됐지만 history 패치를 거치지 않은 상황
+  env.triggerEnded(); // 폴링 전에 ended 이벤트가 발생하는 타이밍
+  await sleep(100);
+  assert.ok(env.counts.videoEvents.some((ev) => ev.type === 'keydown'), '새로고침 후에도 ended 리스너가 동작해야 한다');
 });
 
 test('Shorts에서 일반 영상으로 나가면 대기 중인 타이머가 취소된다', async () => {

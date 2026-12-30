@@ -1,4 +1,8 @@
-// content.js — YouTube Shorts 자동 스크롤 (https://www.youtube.com/shorts/* 에서만 실행)
+// content.js — YouTube Shorts 자동 스크롤 (https://www.youtube.com/* 에 주입, Shorts 경로에서만 동작)
+//   watch 등 일반 영상에서 Shorts로 넘어갈 때는 YouTube가 pushState로 SPA 네비게이션하므로
+//   shorts 전용 매칭으로는 콘텐츠 스크립트가 주입되지 않는다. 그래서 youtube.com 전체에
+//   주입하고, isShortsUrl() 게이트로 일반 영상에서는 타이머·정지 유지·스크롤을 하지 않는다.
+//   Shorts 진입은 ensureVideoAttached 폴링(300ms)이 새 video에 리스너를 붙여 잡는다.
 // 동작: 영상이 끝난(ended) 뒤 설정한 딜레이(초) 후 다음 Shorts로 스크롤한다.
 //       딜레이 동안에는 YouTube의 자동 리플레이를 막기 위해 영상을 강제로 정지(pause)시켜
 //       마지막 프레임에서 멈춘 상태에서 대기한다.
@@ -25,6 +29,8 @@
 
   const clampDelay = (v) => Math.min(30, Math.max(0, parseInt(v, 10) || 0));
   const isProgrammatic = () => Date.now() < programmaticUntil;
+  // /shorts, /shorts/<id>, /shorts/<id>?si=... 만 Shorts로 인정한다 (/shortsfoo 같은 경로는 제외).
+  const isShortsUrl = () => /^https:\/\/www\.youtube\.com\/shorts(?:\/|\?|#|$)/.test(location.href);
 
   function cancelTimer() {
     if (timerId !== null) { clearTimeout(timerId); timerId = null; }
@@ -33,7 +39,7 @@
   }
 
   function schedule() {
-    if (!enabled) return;
+    if (!enabled || !isShortsUrl()) return;
     cancelTimer();
     scheduledUrl = location.href;
     timerId = setTimeout(() => {
@@ -50,13 +56,15 @@
     if (url === lastUrl) return;
     const wasProgrammatic = isProgrammatic();
     lastUrl = url;
-    // 우리 스크롤이 만든 URL 변경은 타이머를 건드리지 않는다 (다음 영상의 ended에서 다시 예약).
-    if (!wasProgrammatic) cancelTimer();
+    // Shorts를 벗어났으면(일반 영상 등) 프로그램 매틱 여부와 무관하게 대기 타이머를 취소한다.
+    // 우리 스크롤이 만든 Shorts 내 URL 변경은 타이머를 건드리지 않는다 (다음 영상의 ended에서 다시 예약).
+    if (!isShortsUrl() || !wasProgrammatic) cancelTimer();
   }
 
   // 정지 유지 강제: 루프를 끄고, 리플레이로 0부터 되감겼으면 종료 위치로 되돌린 뒤 정지한다.
   // 딜레이 전체 동안 폴링으로 계속 호출하므로 YouTube가 다시 play()를 불러도 마지막 프레임에서 멈춘다.
   function enforceHold() {
+    if (!isShortsUrl()) { holding = false; return; } // Shorts를 벗어난 뒤 일반 영상을 정지시키지 않는다.
     if (!holding || !enabled) return;
     const video = currentVideo();
     if (!video) return;
@@ -77,7 +85,7 @@
   }
 
   function onEnded() {
-    if (!enabled) return;
+    if (!enabled || !isShortsUrl()) return; // 일반 영상의 ended에 타이머를 걸지 않는다.
     if (timerId !== null && scheduledUrl === location.href) return; // 같은 영상의 중복 ended
     schedule();
     holdEnded();
@@ -177,7 +185,7 @@
   }
 
   async function doScrollNext(targetUrl) {
-    if (!enabled) return;
+    if (!enabled || !isShortsUrl()) return;
     // 타이머가 만료됐어도 URL이 처음 타이밍을 잿던 URL과 달라졌으면(다른 영상으로 이동) 스크롤하지 않는다.
     if (targetUrl !== null && location.href !== targetUrl) return;
     programmaticUntil = Date.now() + 1200;
@@ -196,13 +204,16 @@
     video.addEventListener('playing', onPlay);
   }
 
-  // shadow DOM 안의 video를 주기적으로 찾아 리스너를 붙인다.
+  // shadow DOM 안의 video를 주기적으로 찾아 리스너를 붙인다. Shorts에서만 붙여 일반 영상의
+  // video에 loop 해제·ended 리스너가 걸리지 않게 한다 (watch→shorts 전환 시에도 폴링이 잡는다).
   function ensureVideoAttached() {
+    if (!isShortsUrl()) return;
     attachVideo(findVideo(document));
   }
 
   // ended 이벤트가 안 오는 경우(루프 등)의 폴백: 재생 중 끝 근처에 도달하면 타이머 예약.
   function checkNearEnd() {
+    if (!isShortsUrl()) return;
     if (holding) { enforceHold(); return; }
     const video = findVideo(document);
     if (!video || video.paused || video.readyState < 2) return;

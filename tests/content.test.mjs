@@ -5,12 +5,14 @@ import vm from 'node:vm';
 
 const START_URL = 'https://www.youtube.com/shorts/abc123';
 const OTHER_URL = 'https://www.youtube.com/shorts/xyz789';
+const WATCH_URL = 'https://www.youtube.com/watch?v=watch123';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // src/content.js를 최소 스텁 환경에서 실행하고, ended 발생·URL 변경·이벤트 발행을 관찰할 수 있게 한다.
-function loadContent(delaySeconds = 1) {
-  const location = { href: START_URL };
+// initialUrl로 watch 페이지에서 시작해 Shorts로 SPA(pushState) 전환하는 경우를 재현할 수 있다.
+function loadContent(delaySeconds = 1, initialUrl = START_URL) {
+  const location = { href: initialUrl };
   const counts = { videoEvents: [], documentEvents: [], windowScrollBy: 0 };
 
   const video = {
@@ -85,6 +87,9 @@ function loadContent(delaySeconds = 1) {
   return {
     location,
     counts,
+    video,
+    // 콘텐츠 스크립트가 패치한 history.pushState를 거쳐 URL을 바꾼다 (YouTube SPA 네비게이션 흉내).
+    navigate(url) { history.pushState(url); },
     triggerEnded() { for (const fn of video.handlers.ended ?? []) fn(); },
     // history 패치를 거치지 않고 URL을 직접 바꾸는 경우를 흉내낸다 (감지 누락/이동 중 URL 변경).
     setUrlDirectly(url) { location.href = url; },
@@ -121,5 +126,43 @@ test('URL이 그대로면 스크롤 시도가 진행된다', async () => {
   assert.ok(env.counts.documentEvents.length > 0 || env.counts.windowScrollBy > 0, '다음 스크롤 백업까지 진행되어야 한다');
 });
 
+test('매니페스트는 youtube.com 전체에 주입한다 (watch→shorts pushState 전환 대비)', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../src/manifest.json', import.meta.url), 'utf8'));
+  const matches = manifest.content_scripts.flatMap((s) => s.matches ?? []);
+  assert.ok(matches.includes('https://www.youtube.com/*'), 'youtube.com 전체 매칭이 있어야 한다');
+  assert.ok(!matches.some((m) => m.includes('/shorts')), 'shorts 전용 매칭이면 pushState 전환 시 주입되지 않는다');
+});
+
+test('일반 영상의 ended에는 스크롤을 예약하지 않는다', async () => {
+  const env = loadContent(1, WATCH_URL);
+  await sleep(400); // 폴링이 돌아도 watch에서는 video에 리스너를 붙이지 않아야 한다
+  env.triggerEnded();
+  await sleep(1400); // 딜레이가 지나도 스크롤 시도가 없어야 한다
+  assert.equal(env.counts.videoEvents.length, 0, 'watch 영상에는 키 이벤트가 발행되지 않아야 한다');
+  assert.equal(env.counts.documentEvents.length, 0, 'document에 키/휠 이벤트가 발행되지 않아야 한다');
+  assert.equal(env.counts.windowScrollBy, 0, 'window.scrollBy가 호출되지 않아야 한다');
+});
+
+test('일반 영상에서 Shorts로 넘어온 뒤(첫 진입)에도 ended 후 스크롤이 작동한다', async () => {
+  const env = loadContent(1, WATCH_URL);
+  env.navigate(START_URL); // 새로고침 없이 pushState로만 진입 — 매니페스트가 shorts 전용이면 스크립트 자체가 없음
+  await sleep(400); // ensureVideoAttached 폴링(300ms)이 새 Shorts video에 리스너를 붙인다
+  env.triggerEnded();
+  await sleep(1400);
+  assert.ok(env.counts.videoEvents.some((ev) => ev.type === 'keydown'), 'Shorts 진입 후에는 키 스크롤이 발행되어야 한다');
+  assert.ok(env.counts.documentEvents.length > 0 || env.counts.windowScrollBy > 0, '다음 스크롤 백업까지 진행되어야 한다');
+});
+
+test('Shorts에서 일반 영상으로 나가면 대기 중인 타이머가 취소된다', async () => {
+  const env = loadContent(1, START_URL);
+  env.triggerEnded();
+  await sleep(100);
+  env.navigate(WATCH_URL);
+  await sleep(1400);
+  assert.equal(env.counts.videoEvents.length, 0, 'Shorts를 벗어난 뒤에는 스크롤하지 않아야 한다');
+  assert.equal(env.counts.documentEvents.length, 0, 'document에 키/휠 이벤트가 발행되지 않아야 한다');
+  assert.equal(env.counts.windowScrollBy, 0, 'window.scrollBy가 호출되지 않아야 한다');
+});
+
 // setInterval이 프로세스를 살려 두므로, 모든 테스트가 끝난 뒤 종료한다.
-setTimeout(() => process.exit(0), 8000);
+setTimeout(() => process.exit(0), 12000);

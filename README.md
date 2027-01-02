@@ -1,3 +1,5 @@
+[English](README.md) | [한국어](README_KR.md)
+
 # Lyn YouTube Short Scroller
 
 A Chrome extension that automatically scrolls to the next YouTube Short after waiting for the configured delay (in seconds) when a Short ends.

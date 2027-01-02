@@ -1,3 +1,5 @@
+[English](README.md) | [한국어](README_KR.md)
+
 # Lyn YouTube Short Scroller
 
 YouTube Shorts가 끝난 뒤, 설정한 딜레이(초)만큼 기다렸다가 자동으로 다음 Shorts로 스크롤하는 Chrome 확장입니다.

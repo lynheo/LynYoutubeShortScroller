@@ -1,8 +1,8 @@
 # Lyn YouTube Short Scroller
 
-YouTube Shorts가 끝난 뒤, 설정한 딜레이(초)만큼 기다렸다가 자동으로 다음 Shorts로 스크롤하는 Chrome 확장입니다.
+A Chrome extension that automatically scrolls to the next YouTube Short after waiting for the configured delay (in seconds) when a Short ends.
 
-## 설치 (개발 빌드)
+## Installation (Development Build)
 
 ```bash
 git clone https://github.com/lynheo/LynYoutubeShortScroller.git
@@ -10,26 +10,26 @@ cd LynYoutubeShortScroller
 npm run build
 ```
 
-`chrome://extensions` → 개발자 모드 켜기 → **압축 해제한 확장 프로그램 추가** → `output/` 폴더 선택
+Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the `output/` folder.
 
-또는 `output.zip`을 Chrome Web Store에 업로드해 배포합니다.
+Alternatively, you can publish it by uploading `output.zip` to the Chrome Web Store.
 
-## 사용법
+## Usage
 
-1. 툴바 아이콘 클릭 → **자동 스크롤 On/Off** 스위치
-2. **딜레이(초)**를 숫자 입력 또는 슬라이더로 설정 (0–30초, 기본 3초, 변경 즉시 저장)
-3. Shorts를 재생하면 영상이 끝난 뒤 딜레이만큼 기다렸다가 다음 Shorts로 자동 스크롤
-4. 딜레이 중에 직접 스크롤하면 타이머가 초기화됩니다
-5. 딜레이 중 다른 영상으로 이동하면 예약된 스크롤은 취소됩니다 (스크롤 시도 시 URL이 타이밍을 잰 URL과 다르면 스크롤하지 않음)
+1. Click the toolbar icon → use the **Auto-scroll On/Off** switch.
+2. Set the **Delay (seconds)** using the number input or slider (0–30 seconds, default: 3 seconds; changes are saved immediately).
+3. When playing a Short, it will automatically scroll to the next Short after waiting for the configured delay once the video ends.
+4. If you scroll manually during the delay, the timer is reset.
+5. If you move to another video during the delay, the scheduled scroll is canceled (if the URL differs from the URL when the timer started, no scroll is performed).
 
-## 요구사항
+## Requirements
 
 - Chrome (Manifest V3, Chrome 88+)
-- Node.js 18+ (빌드 시에만 필요)
+- Node.js 18+ (required only for building)
 
-## 개발
+## Development
 
 ```bash
-npm run watch   # src/ 변경 시 자동 재빌드
-npm test        # 빌드 테스트
+npm run watch   # automatically rebuild when src/ changes
+npm test        # run the build tests
 ```

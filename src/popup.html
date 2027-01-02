@@ -11,29 +11,37 @@
     <span id="status" class="badge">ON</span>
   </header>
 
+  <div class="row language-row">
+    <label for="languageSelect" data-i18n="languageLabel">언어</label>
+    <select id="languageSelect" data-i18n-aria-label="languageAriaLabel" aria-label="언어 선택">
+      <option value="ko">한국어</option>
+      <option value="en">English</option>
+    </select>
+  </div>
+
   <label class="row switch-row">
-    <span>자동 스크롤</span>
-    <button id="toggle" class="switch" role="switch" aria-checked="true" aria-label="자동 스크롤 켜기/끄기">
+    <span data-i18n="autoScroll">자동 스크롤</span>
+    <button id="toggle" class="switch" role="switch" aria-checked="true" aria-label="자동 스크롤 켜기/끄기" data-i18n-aria-label="toggleAriaLabel">
       <span class="knob"></span>
     </button>
   </label>
 
   <div class="row">
-    <label for="delay">영상 종료 후 딜레이</label>
+    <label for="delay" data-i18n="delayLabel">영상 종료 후 딜레이</label>
     <div class="delay-input">
       <input id="delay" type="number" min="0" max="30" step="1" value="3" inputmode="numeric">
-      <span>초</span>
+      <span data-i18n="seconds">초</span>
     </div>
   </div>
 
-  <input id="delayRange" type="range" min="0" max="30" step="1" value="3" aria-label="딜레이 슬라이더">
+  <input id="delayRange" type="range" min="0" max="30" step="1" value="3" aria-label="딜레이 슬라이더" data-i18n-aria-label="delaySliderAriaLabel">
 
-  <p class="hint">영상이 끝난 뒤 <strong id="hintDelay">3초</strong> 후에 다음 Shorts로 스크롤합니다.<br>
-    사용자가 직접 스크롤하면 타이머가 초기화됩니다.</p>
+  <p class="hint"><span data-i18n="hintPrefix">영상이 끝난 뒤 </span><strong id="hintDelay">3초</strong><span data-i18n="hintSuffix"> 후에 다음 Shorts로 스크롤합니다.</span><br>
+    <span data-i18n="hintManualScroll">사용자가 직접 스크롤하면 타이머가 초기화됩니다.</span></p>
 
-  <button id="openShorts" class="primary">▶ YouTube Shorts 열기</button>
+  <button id="openShorts" class="primary" data-i18n="openShorts">▶ YouTube Shorts 열기</button>
   <p id="saved" class="saved" aria-live="polite"></p>
-  <footer>LynYoutubeShortScroller v0.1.5</footer>
+  <footer>LynYoutubeShortScroller v0.1.6</footer>
   <script src="popup.js"></script>
 </body>
 </html>

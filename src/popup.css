@@ -28,6 +28,11 @@ header h1 { font-size: 16px; margin: 0; flex: 1; }
 input[type="range"] { width: 100%; accent-color: #ff0033; margin: 4px 0 8px; }
 .hint { font-size: 12px; line-height: 1.5; color: #606060; margin: 8px 0 14px; }
 .hint strong { color: #ff0033; }
+.language-row select {
+  max-width: 150px; padding: 6px; border: 1px solid #ccc; border-radius: 8px;
+  background: #fff; color: #0f0f0f; font-size: 14px;
+}
+.language-row select:focus { outline: 2px solid #ff0033; border-color: #ff0033; }
 .primary {
   width: 100%; padding: 10px; border: none; border-radius: 10px; cursor: pointer;
   background: #ff0033; color: #fff; font-size: 14px; font-weight: 600;

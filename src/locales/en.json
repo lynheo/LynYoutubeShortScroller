@@ -1,0 +1,16 @@
+{
+  "languageLabel": "Language",
+  "languageAriaLabel": "Select language",
+  "autoScroll": "Auto-scroll",
+  "toggleAriaLabel": "Toggle auto-scroll on/off",
+  "delayLabel": "Delay after video ends",
+  "seconds": "sec",
+  "delaySliderAriaLabel": "Delay slider",
+  "hintPrefix": "After the video ends, it will scroll to the next Short in ",
+  "hintSuffix": ".",
+  "hintManualScroll": "If you scroll manually, the timer will reset.",
+  "openShorts": "▶ Open YouTube Shorts",
+  "saved": "Saved ✓",
+  "delaySeconds": "{{delay}} seconds",
+  "delaySecondsOne": "{{delay}} second"
+}

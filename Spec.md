@@ -26,9 +26,10 @@
 ```
 src/
   manifest.json    MV3 매니페스트 (콘텐츠 스크립트: https://www.youtube.com/* — Shorts 진입이 pushState SPA 네비게이션인 경우에도 주입되도록; 실제 동작은 content.js의 isShortsUrl() 게이트로 Shorts 경로에서만)
-  background.js    설치 시 기본값(enabled/delaySeconds) 초기화
+  background.js    설치 시 기본값(enabled/delaySeconds/language) 초기화
   content.js       핵심 로직: ended 타이머, 사용자 스크롤/URL 감지, 다음 Shorts 이동
-  popup.html/css/js  설정 UI (스위치 + 딜레이)
+  popup.html/css/js  설정 UI (언어 선택 + 스위치 + 딜레이)
+  locales/{en,ko}.json  언어별 UI 문자열 (없는 언어나 키는 en.json으로 폴백)
   icons/icon{16,32,48,128}.png   scripts/generate-icons.mjs 생성
 build.mjs          src/ → output/ 복사 + output.zip 생성 (의존성 0)
 scripts/generate-icons.mjs  아이콘 재생성 (npm run icons)
@@ -45,8 +46,9 @@ output.zip         스토어 업로드용 (gitignore, 커밋 금지)
 - URL 변경은 `pushState`/`replaceState` 패치로 즉시, 폴링으로 안전하게 감지. 우리 스크롤이 만든 URL 변경은 타이머에 영향 없음.
 - 스크롤 시도 시 URL이 처음 타이밍을 잿던 URL(`scheduledUrl`)과 달라졌으면 스크롤하지 않고 취소한다. 딜레이 중 URL 변경은 `onUrlChanged`가 타이머를 취소하지만, 타이머가 이미 만료된 뒤(스크롤 시도 중) 다른 영상으로 이동하면 키/스크롤/휠 시도를 더 하지 않는다 (`doScrollNext`/`tryKeyboardNext`/`tryScrollNext`/`tryWheelNext`가 각 시도 직전 URL을 재확인).
 - 콘텐츠 스크립트는 `youtube.com/*` 전체에 주입하되, `isShortsUrl()` 게이트로 타이머 예약·정지 유지(`enforceHold`)·loop 해제·near-end 폴백·스크롤 시도(`doScrollNext`)는 Shorts 경로에서만 한다. video 리스너는 URL과 무관하게 미리 붙여, 새로고침 시 초기 URL이 아직 Shorts로 확정되지 않은 경우에도 ended 이벤트를 놓치지 않는다. 일반 영상에서 Shorts로 넘어갈 때 YouTube는 `pushState`로 페이지 전체를 새로 로드하지 않으므로, shorts 전용 매칭이면 스크립트가 주입되지 않아 첫 진입부터 스크롤이 동작하지 않는다. URL 변경 시 `ensureVideoAttached`가 즉시 새 video를 찾고, 폴링(300ms)으로도 리스너 부착과 loop 해제를 보장한다. Shorts를 벗어나면 대기 타이머를 취소하고 일반 영상을 정지시키지 않는다.
-- 설정은 `chrome.storage.sync` (`enabled`, `delaySeconds`)에 저장 → 팝업/콘텐츠 간 실시간 동기화, 딜레이를 바꾸면 대기 중인 타이머도 새 값으로 재시작.
+- 설정은 `chrome.storage.sync` (`enabled`, `delaySeconds`, `language`)에 저장 → 팝업/콘텐츠 간 실시간 동기화, 딜레이를 바꾸면 대기 중인 타이머도 새 값으로 재시작.
 - On/Off가 꺼지면 대기 중인 타이머를 취소하고 스크롤하지 않는다.
+- 언어 선택은 자동 스크롤 스위치 위에 있다. 첫 설치 시 브라우저 UI 언어(`chrome.i18n.getUILanguage()`)를 기본값으로 저장하고, `en-US`/`ko-KR` 같은 코드는 언어 코드로 정규화한다. 언어별 문자열은 `locales/<언어>.json`에 분리하며, 파일이나 키가 없으면 `locales/en.json`의 영어 문자열로 대체한다.
 
 ## 개발 / 배포
 
